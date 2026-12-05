@@ -3,10 +3,5 @@ dist/
 .env
 .DS_Store
 *.log
-<<<<<<< HEAD
 .vercel
 .env*
-=======
-.env.local
-.vercel
->>>>>>> 9dbea8b (cambios en el .gitignore)
