@@ -1,42 +1,61 @@
-import { createReservation, payReservation } from '../services/reservationService.js'; 
+import {
+  validateStay,
+  validateArrivalTime,
+  validateGuest,
+  validateCard,
+  ValidationError,
+  todayString,
+} from '../utils/validate.js';
 
+describe('Validaciones del sistema de reservas', () => {
+  test('Debe rechazar una reserva con más de 6 huéspedes', () => {
+    const today = todayString();
 
-describe('Sistema de Reservas de Hotel - Pruebas de Lógica', () => {
+    expect(() =>
+      validateStay({
+        checkIn: today,
+        checkOut: '2027-01-01',
+        guests: 10,
+      })
+    ).toThrow(ValidationError);
+  });
 
+  test('Debe rechazar una fecha de salida anterior a la entrada', () => {
+    expect(() =>
+      validateStay({
+        checkIn: '2027-12-10',
+        checkOut: '2027-12-09',
+        guests: 2,
+      })
+    ).toThrow('La salida debe ser posterior a la entrada');
+  });
 
-  test('1. Debe fallar al intentar reservar si la capacidad excede el límite de la habitación', async () => {
-    const payloadInvalido = {
-      roomTypeId: 1, 
-      checkIn: '2026-10-01',
-      checkOut: '2026-10-05',
-      arrivalTime: '14:00',
-      notes: 'Test note',
-      guest: {
+  test('Debe rechazar un horario de llegada no permitido', () => {
+    expect(() => validateArrivalTime('12:00'))
+      .toThrow('Horario de llegada no válido');
+  });
+
+  test('Debe rechazar un correo electrónico inválido', () => {
+    expect(() =>
+      validateGuest({
         firstName: 'Carlos',
-        lastName: 'Pérez',
-        email: 'carlos@test.com',
+        lastName: 'Perez',
+        email: 'correo-invalido',
         phone: '999999999',
         docType: 'DNI',
-        docNumber: '12345678'
-      }
-    };
-
-
-    await expect(createReservation({ ...payloadInvalido, guests: 10 })).rejects.toThrow();
+        docNumber: '12345678',
+      })
+    ).toThrow('Correo electrónico no válido');
   });
 
-  test('2. Simulación de pago rechazado por tarjeta (terminación 0002)', async () => {
-    const codigoFicticio = 'JW-INVALID1'; 
-    
-    const tarjetaRechazada = {
-      number: '4000123456780002',
-      expMonth: '12',
-      expYear: '28',
-      cvv: '123',
-      name: 'Test User'
-    };
-
-    await expect(payReservation(codigoFicticio, tarjetaRechazada)).rejects.toThrow();
+  test('Debe rechazar una tarjeta con número inválido', () => {
+    expect(() =>
+      validateCard({
+        cardNumber: '123',
+        cardHolder: 'Carlos Perez',
+        expiry: '12/28',
+        cvv: '123',
+      })
+    ).toThrow('Número de tarjeta no válido');
   });
-
 });

@@ -1,32 +1,54 @@
 name: CD - Deployment Pipeline
 
 on:
-  push:
-    branches: [ "main", "feature/integrar-linters-ci" ]
+  workflow_run:
+    workflows:
+      - CI - Full-Stack Quality & Tests
+    types:
+      - completed
+    branches:
+      - main
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
 
 jobs:
   deploy-app:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
 
+    env:
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
+
     steps:
-      - name: 📥 Clonar repositorio
+      - name: Checkout del commit validado
         uses: actions/checkout@v4
-
-      - name: ⚙️ Configurar Node.js (Versión 20)
-        uses: actions/setup-node@v4
         with:
-          node-version: '20.x'
-          cache: 'npm'
+          ref: ${{ github.event.workflow_run.head_sha }}
 
-      - name: 📦 Instalar dependencias globales, backend y frontend
-        run: npm run install:all
+      - name: Autenticar con Vercel mediante OIDC
+        uses: vercel/authenticate-cli-action@v1.0.0
+        with:
+          team: ${{ vars.VERCEL_ORG_ID }}
+          audience: github/marcocmob
+
+      - name: Instalar Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Desplegar frontend en Vercel
+        working-directory: frontend
+        run: vercel deploy --prod --yes
+
+      - name: Desplegar backend en Render
         env:
-          npm_config_legacy_peer_deps: "true"
-
-      - name: 🏗️ Compilar Frontend (Vite)
-        run: npm run build
-
-      - name: 🚀 Simulación de Despliegue en Producción
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
-          echo "¡El código pasó el CD con éxito!"
-          echo "Simulación de despliegue completada correctamente."
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            "${RENDER_DEPLOY_HOOK}&ref=${DEPLOY_SHA}"

@@ -21,7 +21,6 @@ app.use(express.json());
 app.use('/reservas', reservasRouter);
 
 app.use((err, req, res, next) => {
-    console.log(next)
   let status = err.statusCode || err.status || 500;
   if (err.message === 'Reserva no encontrada') status = 404;
   if (err.message.includes('e-ticket solo está disponible')) status = 403;

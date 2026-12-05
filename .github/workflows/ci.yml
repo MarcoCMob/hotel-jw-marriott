@@ -2,31 +2,34 @@ name: CI - Full-Stack Quality & Tests
 
 on:
   push:
-    branches: [ "main", "develop" ]
+    branches: ["main", "develop"]
   pull_request:
-    branches: [ "main", "develop" ]
+    branches: ["main", "develop"]
 
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest
 
     steps:
-      - name: 📥 Checkout del repositorio
+      - name: Checkout del repositorio
         uses: actions/checkout@v4
 
-      - name: ⚙️ Configurar Node.js (Versión 20)
+      - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20.x'
-          cache: 'npm'
+          node-version: "22.x"
+          cache: "npm"
 
-      - name: 📦 Instalar todas las dependencias (Raíz, Backend y Frontend)
+      - name: Instalar dependencias
         run: npm run install:all
         env:
           npm_config_legacy_peer_deps: "true"
 
-      - name: 🔍 Ejecutar validación de Linting (Backend y Frontend)
+      - name: Ejecutar ESLint
         run: npm run lint
 
-      - name: 🧪 Ejecutar pruebas unitarias e integración (Jest)
+      - name: Ejecutar pruebas del backend
         run: npm --prefix backend test
+
+      - name: Compilar frontend
+        run: npm run build
