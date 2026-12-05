@@ -1,3 +1,4 @@
+
 import 'dotenv/config';
 import mysql from 'mysql2/promise';
 
@@ -6,14 +7,22 @@ export const dbConfig = {
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
+
+  // TiDB Cloud requiere TLS para conexiones públicas.
+  ssl: process.env.DB_SSL === 'true'
+    ? {
+        minVersion: 'TLSv1.2',
+      }
+    : undefined,
 };
 
-export const DB_NAME = process.env.DB_NAME || 'hotel_jw_marriott';
+export const DB_NAME =
+  process.env.DB_NAME || 'hotel_jw_marriott';
 
 export const pool = mysql.createPool({
   ...dbConfig,
   database: DB_NAME,
   waitForConnections: true,
   connectionLimit: 10,
-  dateStrings: true, // DATE/TIMESTAMP llegan como texto 'YYYY-MM-DD'
+  dateStrings: true,
 });

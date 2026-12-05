@@ -1,17 +1,7 @@
--- =====================================================
--- Hotel JW Marriott - Esquema y datos de ejemplo (MySQL 8)
--- Ejecutar con: npm run db:init   (recrea todo desde cero)
--- =====================================================
+
 CREATE DATABASE IF NOT EXISTS hotel_jw_marriott
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE hotel_jw_marriott;
-
-DROP TABLE IF EXISTS payments;
-DROP TABLE IF EXISTS reservations;
-DROP TABLE IF EXISTS guests;
-DROP TABLE IF EXISTS rooms;
-DROP TABLE IF EXISTS room_types;
-DROP TABLE IF EXISTS hotel_schedules;
 
 CREATE TABLE room_types (
   id              INT AUTO_INCREMENT PRIMARY KEY,
@@ -82,7 +72,6 @@ CREATE TABLE hotel_schedules (
   description VARCHAR(160) NOT NULL
 );
 
--- ---------------- Datos de ejemplo ----------------
 INSERT INTO room_types (name, description, capacity, beds, size_m2, price_per_night, amenities) VALUES
 ('Deluxe King',        'Habitación luminosa con cama King y escritorio de trabajo.',                 2, '1 cama King',            38,  520.00, 'Wi-Fi,Smart TV,Minibar,Caja fuerte,Aire acondicionado'),
 ('Deluxe Twin',        'Ideal para amigos o colegas: dos camas Queen y amplio baño de mármol.',      2, '2 camas Queen',          38,  540.00, 'Wi-Fi,Smart TV,Minibar,Caja fuerte,Aire acondicionado'),
