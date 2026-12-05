@@ -42,7 +42,6 @@ jobs:
         run: npm install --global vercel@latest
 
       - name: Desplegar frontend en Vercel
-        working-directory: frontend
         run: vercel deploy --prod --yes
 
       - name: Desplegar backend en Render
