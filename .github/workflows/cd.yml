@@ -36,7 +36,7 @@ jobs:
         uses: vercel/authenticate-cli-action@v1.0.0
         with:
           team: ${{ vars.VERCEL_ORG_ID }}
-          audience: github/marcocmob
+          audience: https://github.com/MarcoCMob
 
       - name: Instalar Vercel CLI
         run: npm install --global vercel@latest
