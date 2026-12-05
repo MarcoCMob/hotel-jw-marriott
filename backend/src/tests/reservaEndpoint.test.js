@@ -20,7 +20,9 @@ const app = express();
 app.use(express.json());
 app.use('/reservas', reservasRouter);
 
-app.use((err, req, res) => {
+app.use((err, req, res, next) => {
+  void next;
+
   let status = err.statusCode || err.status || 500;
 
   if (err.message === 'Reserva no encontrada') status = 404;
